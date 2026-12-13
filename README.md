@@ -47,7 +47,7 @@ There are two ways to read the code. They contain the same code.
 
 | Path | What it is |
 |---|---|
-| `DrinfeldShtukaOneFile.lean` | **The whole development in one file** (about 2,300 lines). This is the version that was compiled and checked. |
+| `DrinfeldShtukaOneFile.lean` | **The whole development in one file** (about 2,500 lines). This is the version that was compiled and checked. |
 | `DrinfeldShtuka.lean` | Root of the modular library. It imports the six modules below. |
 | `DrinfeldShtuka/MatrixModel.lean` | Part I: the matrix model |
 | `DrinfeldShtuka/Module.lean` | Part II: the module model, ℙ¹, curves, glued shtukas |
@@ -55,6 +55,9 @@ There are two ways to read the code. They contain the same code.
 | `DrinfeldShtuka/P1Example.lean` | Part IV: free base change, matrix morphisms, an explicit rank-2 shtuka on ℙ¹ |
 | `DrinfeldShtuka/FrobeniusCategory.lean` | Part V: the Frobenius, constructed; the category of shtukas over `S` |
 | `DrinfeldShtuka/Affine.lean` | Part VI: affine step of `GluedShtuka ↔ SchemeShtuka` |
+| `ROADMAP.md` | Open work as forkable tasks, with dependencies and sizes |
+| `CONTRIBUTING.md` | Rules and workflow for contributors |
+| `prompts/`, `PROMPTS.md` | One paste-ready AI prompt per open task |
 | `.github/workflows/build.yml` | CI: builds both the one-file version and the modular library on every push |
 
 Each module imports only the one before it: Part I, then II, III, IV, V, VI.
@@ -127,6 +130,17 @@ Over `R[t]`, with `τ` acting as Frobenius on the coefficients:
   `τ*` and the sheaf `τ*` agree.
 - `toSpec`: module shtuka data on `Spec B` becomes sheaf shtuka data. `j` and `t` can be
   recovered from it (`toSpec_j`, `toSpec_t_eq`, `toSpec_tLin`).
+- **Sheaf → chart** (`chartModule`, `chartIso`, `chartSections`, `chartMap`): restricting
+  a sheaf to an affine chart `ι : Spec B ↪ Y` gives a `B`-module, and a quasi-coherent sheaf
+  is the tilde of that module on the chart.
+- **`τ` on a chart** (`chartTauIso`, `chartTauTilde`): on a chart that `τ` maps into itself,
+  restricting commutes with `τ*`.
+- **Module shtuka data from a sheaf shtuka** (`chartJ`, `chartT`, `chartData`,
+  `chartData_tLin`): `j` and `t` become module maps on each chart.
+- **Cokernels** (`restrictCokernelIso`, `tildeCokernelIso`, `chartCokerIso`): `coker j` on
+  a chart is the tilde of the cokernel of the module map.
+- **Injectivity** (`injective_of_mono_tilde`, `chartJ_injective`, `chartT_injective`): `j`
+  or `t` mono on a chart makes the module map injective.
 
 ---
 
@@ -178,26 +192,24 @@ The new pieces in this repository:
 
 ## What is *not* done yet
 
-- **Gluing half of `GluedShtuka ↔ SchemeShtuka`.** This needs Zariski descent for
-  quasi-coherent sheaves (gluing sheaves along an affine cover), which Mathlib does not
-  have yet. The plan is in the roadmap.
+- **`GluedShtuka ↔ SchemeShtuka`, the rest.** The sheaf → glued direction is about 40%
+  done (Part VI). The glued → sheaf direction needs Zariski gluing of sheaves of modules,
+  which Mathlib does not have yet. See ROADMAP.md, tracks A and B.
 - **The Frobenius of a general `S`.** For non-affine `S` it is still an input
   (`AbsFrob`). For `S = Spec R` it is constructed (Part V).
 - **Pullback of shtukas along `S' → S`, and the moduli stack itself.** Mathlib has no
   algebraic stacks. The groupoid over each `S` is done.
 - **Lafforgue's Langlands correspondence.** This is far beyond the present foundations.
 
-## Roadmap
+## Roadmap and contributing
 
-1. *(done)* The affine dictionary and base change (Part VI).
-2. Carry the shtuka conditions across `toSpec`: injectivity (`tilde` preserves monos, since
-   localization is exact), cokernels (`tilde` is a left adjoint, so it preserves
-   cokernels), and the vector-bundle condition (`tildeFree` plus a cover).
-3. Zariski gluing of quasi-coherent sheaves along an affine open cover, with the cocycle
-   condition. This is the main remaining foundation.
-4. `GluedShtuka ≃ SchemeShtuka`.
-5. Pullback along `S' → S` for affine bases (`Spec R' → Spec R`), the first piece of the
-   moduli stack's functoriality.
+The open work is broken into forkable tasks in **[ROADMAP.md](ROADMAP.md)**. Each task says
+what to prove, where it goes, what it depends on, and which Mathlib API is likely to help.
+Tasks A1, A3, B1 and C1 can start in parallel. See **[CONTRIBUTING.md](CONTRIBUTING.md)**
+for the rules (no `sorry`, clean builds, both versions kept in sync).
+
+Every open task also has a ready-to-paste prompt for an AI coding agent: one per task in
+[`prompts/`](prompts/README.md), or all of them together in [PROMPTS.md](PROMPTS.md).
 
 ---
 
@@ -217,6 +229,8 @@ The development went in stages:
 6. The Frobenius of an affine base, constructed; the category of shtukas.
 7. The affine step of the glued/sheaf comparison, using Mathlib's `tilde` construction
    and a left-adjoint-uniqueness argument for base change.
+8. The restriction direction, sheaf → chart: module data, `τ` on charts, cokernels and
+   injectivity.
 
 Every stage was compiled against current Mathlib, and every error and warning was fixed
 until the build was clean.
