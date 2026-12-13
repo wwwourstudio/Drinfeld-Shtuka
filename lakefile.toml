@@ -1,0 +1,13 @@
+name = "DrinfeldShtuka"
+defaultTargets = ["DrinfeldShtuka", "DrinfeldShtukaOneFile"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "master"
+
+[[lean_lib]]
+name = "DrinfeldShtuka"
+
+[[lean_lib]]
+name = "DrinfeldShtukaOneFile"
